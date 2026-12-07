@@ -1,0 +1,23 @@
+22:52:52 queue: 69 runs still held for a flagged statement (nothing changed on main since their hold), not dispatched
+22:53:00 run 47937451487.1 (check-proof #207829): no artifact yet (try 1)
+22:53:02 row b99430-e7cc7fbd0e4e.3: batch verdict not on this runner yet, kept for a retry
+22:53:03 row b108425-bf2ef179cd6d.3: batch verdict not on this runner yet, kept for a retry
+22:53:03 #135335 row b135335-a9ae334d1198.3: batch verdict of 2026-12-07T19:09:38Z (run 47914784820) cannot be reloaded on this runner, left to the census for a new check
+22:53:18 run 47937451487.1 (check-proof #207829): no artifact yet (try 2)
+22:53:21 queue: 22 runs still held for a flagged statement (nothing changed on main since their hold), not dispatched
+22:53:35 run 47937451487.1 (check-proof #207829): no artifact after 3 tries, left to the batch checker
+22:54:03 #151753 run 47935678127.1: 54s  Tphases=pr=0 prquery=0 refs=54 end=54exit 0 
+22:54:03 #151753 run 47935678127.1: held: statement mo-307567 is flagged, no verdict yet
+22:54:17 #155627 run 47934067249.1: 51s  Tphases=pr=0 prquery=1 refs=50 end=51exit 0 
+22:54:17 #155627 run 47934067249.1: held: statement mo-48669 is flagged, no verdict yet
+22:54:17 #154613 run 47934036531.1: 58s  Tphases=pr=0 prquery=0 refs=58 end=58exit 0 
+22:54:17 #154613 run 47934036531.1: held: statement mo-245013 is flagged, no verdict yet
+22:54:29 #150126 run 47938125596.1: 84s  Tphases=pr=0 prquery=0 refs=84 end=84exit 0 
+22:54:29 #150126 run 47938125596.1: held: statement mo-331213 is flagged, no verdict yet
+22:55:15 #155630 run 47933628097.1: 99s  Tphases=pr=0 prquery=0 refs=98 end=99exit 0 
+22:55:15 #155630 run 47933628097.1: held: statement mo-484782 is flagged, no verdict yet
+22:56:07 #225293 run 47938526083.1: 72s  Tphases=pr=0 refs=71 decide=71 lint=71 end=72exit 0 
+22:56:09 #156154 run 47938553485.1: 74s  Tphases=pr=0 prquery=0 headref=74 refs=74 end=74exit 0 
+22:56:09 #156154 run 47938553485.1: held: statement mo-139793 is flagged, no verdict yet
+22:56:13 #156837 run 47938398321.1: 57s  Tphases=pr=0 prquery=0 refs=57 end=57exit 0 
+22:56:13 #156837 run 47938398321.1: held: statement mse-2861089 is flagged, no verdict yet
