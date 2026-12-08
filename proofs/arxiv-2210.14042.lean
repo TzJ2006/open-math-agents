@@ -18,9 +18,7 @@ private theorem chainRanks {n b : ℕ} (r : Fin n → Fin n → Prop)
     have singleton : ({i} : Finset (Fin n)) ∈ choices := by
       simp [choices, valid]
     obtain ⟨t, ht, hmax⟩ := Finset.exists_max_image choices Finset.card ⟨{i}, singleton⟩
-    have hone := hmax {i} singleton
-    simp only [Finset.card_singleton] at hone
-    exact ⟨t, (Finset.mem_filter.mp ht).2, by omega,
+    exact ⟨t, (Finset.mem_filter.mp ht).2, lt_of_lt_of_le (by simp) (hmax {i} singleton),
       fun u hu => hmax u (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hu⟩)⟩
   choose t ht hpos hmax using maximal
   have hbound (i : Fin n) : (t i).card ≤ b := by
@@ -29,34 +27,23 @@ private theorem chainRanks {n b : ℕ} (r : Fin n → Fin n → Prop)
   let rank (i : Fin n) : Fin b := ⟨(t i).card - 1, by have := hpos i; have := hbound i; omega⟩
   refine ⟨rank, ?_⟩
   intro i j hij
-  have allRelated : ∀ x ∈ t i, r x j := by
-    intro x hx
-    rcases (ht i).1 x hx with rfl | hxi
-    · exact hij
-    · exact trans hxi hij
+  have allRelated : ∀ x ∈ t i, r x j := fun x hx =>
+    ((ht i).1 x hx).elim (fun h => h ▸ hij) (trans · hij)
   have fresh : j ∉ t i := fun h => (lt_irrefl j) (forward (allRelated j h))
   have extension : valid j (insert j (t i)) := by
     constructor
-    · intro x hx
-      rcases Finset.mem_insert.mp hx with rfl | hx
-      · exact Or.inl rfl
-      · exact Or.inr (allRelated x hx)
+    · exact fun x hx => (Finset.mem_insert.mp hx).imp id (allRelated x)
     · intro x hx y hy hxy
-      rcases Finset.mem_insert.mp hx with heq | hx'
-      · subst x
-        rcases Finset.mem_insert.mp hy with heq | hy'
-        · subst y
-          exact (lt_irrefl _ hxy).elim
-        · exact (lt_asymm hxy (forward (allRelated y hy'))).elim
-      · rcases Finset.mem_insert.mp hy with heq | hy'
-        · subst y
-          exact allRelated x hx'
-        · exact (ht i).2 x hx' y hy' hxy
+      rcases Finset.mem_insert.mp hx with rfl | hx' <;> rcases Finset.mem_insert.mp hy with rfl | hy'
+      · exact (lt_irrefl _ hxy).elim
+      · exact (lt_asymm hxy (forward (allRelated y hy'))).elim
+      · exact allRelated x hx'
+      · exact (ht i).2 x hx' y hy' hxy
   have enlarged := hmax j _ extension
   rw [Finset.card_insert_of_notMem fresh] at enlarged
   change (t i).card - 1 < (t j).card - 1
-  have hiPos := hpos i
-  have hjPos := hpos j
+  have := hpos i
+  have := hpos j
   omega
 
 theorem OMA.solution : type_of% @OMA.S_arxiv_2210_14042.main := by
@@ -76,14 +63,11 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2210_14042.main := by
   obtain ⟨c, -, hc⟩ := Finset.exists_lt_card_fiber_of_mul_lt_card_of_maps_to
     (s := Finset.univ) (t := Finset.univ) (f := color) (n := w)
     (fun _ _ => Finset.mem_univ _) (by simp)
-  apply noWave
-  refine ⟨Finset.univ.filter (fun i => color i = c), by omega, ?_⟩
-  intro i hi j hj hij
+  refine noWave ⟨Finset.univ.filter (fun i => color i = c), by omega, fun i hi j hj hij => ?_⟩
   have same := (Finset.mem_filter.mp hi).2.trans (Finset.mem_filter.mp hj).2.symm
-  have sameLine : lineRank i = lineRank j := congrArg Prod.fst same
-  have sameStack : stackRank i = stackRank j := congrArg Prod.snd same
+  obtain ⟨sameLine, sameStack⟩ := Prod.ext_iff.1 same
   constructor
   · apply lt_of_le_of_ne _ (hdisjoint j i)
-    exact le_of_not_gt (fun h => (ne_of_lt (hLine h)) sameLine)
-  · apply lt_of_le_of_ne _ (fun h => (ne_of_lt hij) (hright h))
-    exact le_of_not_gt (fun h => (ne_of_lt (hStack ⟨hij, h⟩)) sameStack)
+    exact le_of_not_gt fun h => (hLine h).ne sameLine
+  · apply lt_of_le_of_ne _ fun h => hij.ne (hright h)
+    exact le_of_not_gt fun h => (hStack ⟨hij, h⟩).ne sameStack

@@ -8,34 +8,34 @@ variable {k : Type} [Field k]
 
 /-- `t ↦ y₁ y₂` from `k⟦t⟧` into `k⟦y₁⟧⟦y₂⟧`. -/
 noncomputable def ψ0 : PowerSeries k →+* PowerSeries (PowerSeries k) :=
-  (PowerSeries.rescale (PowerSeries.X : PowerSeries k)).comp (PowerSeries.map PowerSeries.C)
+  (rescale (X : PowerSeries k)).comp (map C)
 
 /-- The node: `y₁ ↦ y₁`, `y₂ ↦ y₂`, `t ↦ y₁ y₂`. -/
 noncomputable def ψ : MvPolynomial (Fin 2) (PowerSeries k) →+* PowerSeries (PowerSeries k) :=
-  MvPolynomial.eval₂Hom ψ0 ![PowerSeries.C PowerSeries.X, PowerSeries.X]
+  MvPolynomial.eval₂Hom ψ0 ![C X, X]
 
 /-- Set `y₁ = 0`. -/
 noncomputable def θ1 : PowerSeries (PowerSeries k) →+* PowerSeries k :=
-  PowerSeries.map PowerSeries.constantCoeff
+  map constantCoeff
 
 /-- Set `y₂ = 0`. -/
 noncomputable def θ2 : PowerSeries (PowerSeries k) →+* PowerSeries k :=
-  PowerSeries.constantCoeff
+  constantCoeff
 
 lemma ψ_X0 : ψ (MvPolynomial.X 0 : MvPolynomial (Fin 2) (PowerSeries k)) =
-    PowerSeries.C PowerSeries.X := by
+    C X := by
   simp [ψ]
 
-lemma ψ_X1 : ψ (MvPolynomial.X 1 : MvPolynomial (Fin 2) (PowerSeries k)) = PowerSeries.X := by
+lemma ψ_X1 : ψ (MvPolynomial.X 1 : MvPolynomial (Fin 2) (PowerSeries k)) = X := by
   simp [ψ]
 
-lemma ψ_t : ψ (MvPolynomial.C PowerSeries.X : MvPolynomial (Fin 2) (PowerSeries k)) =
-    PowerSeries.C PowerSeries.X * PowerSeries.X := by
-  simp [ψ, ψ0, PowerSeries.rescale_X]
+lemma ψ_t : ψ (MvPolynomial.C X : MvPolynomial (Fin 2) (PowerSeries k)) =
+    C X * X := by
+  simp [ψ, ψ0, rescale_X]
 
 abbrev R2 (k : Type) [Field k] := MvPolynomial (Fin 2) (PowerSeries k)
 
-lemma node_mem : (MvPolynomial.X 0 * MvPolynomial.X 1 - MvPolynomial.C PowerSeries.X : R2 k) ∈
+lemma node_mem : (MvPolynomial.X 0 * MvPolynomial.X 1 - MvPolynomial.C X : R2 k) ∈
     RingHom.ker (ψ (k := k)) := by
   rw [RingHom.mem_ker, map_sub, map_mul, ψ_X0, ψ_X1, ψ_t, sub_self]
 
@@ -59,12 +59,12 @@ lemma ker_le_p2 : RingHom.ker (ψ (k := k)) ≤ (p2 (k := k)).asIdeal := by
   show _ ∈ RingHom.ker _
   rw [RingHom.mem_ker, RingHom.comp_apply, hf, map_zero]
 
-lemma t_p1 : (MvPolynomial.C PowerSeries.X : R2 k) ∈ (p1 (k := k)).asIdeal := by
+lemma t_p1 : (MvPolynomial.C X : R2 k) ∈ (p1 (k := k)).asIdeal := by
   show _ ∈ RingHom.ker _
   rw [RingHom.mem_ker, RingHom.comp_apply, ψ_t]
   simp [θ1]
 
-lemma t_p2 : (MvPolynomial.C PowerSeries.X : R2 k) ∈ (p2 (k := k)).asIdeal := by
+lemma t_p2 : (MvPolynomial.C X : R2 k) ∈ (p2 (k := k)).asIdeal := by
   show _ ∈ RingHom.ker _
   rw [RingHom.mem_ker, RingHom.comp_apply, ψ_t]
   simp [θ2]
@@ -92,8 +92,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_273693.main) := by
     have ht : (MvPolynomial.C PowerSeries.X : R2 ℚ) ∈ q.asIdeal :=
       q.isPrime.mem_of_pow_mem N hN'
     have hxy : (MvPolynomial.X 0 * MvPolynomial.X 1 : R2 ℚ) ∈ q.asIdeal := by
-      have := q.asIdeal.add_mem (hI node_mem) ht
-      simpa using this
+      simpa using q.asIdeal.add_mem (hI node_mem) ht
     exact q.isPrime.mem_or_mem hxy
   obtain ⟨q, hq, hq1, hq0⟩ := hirr.2 _ _ (PrimeSpectrum.basicOpen (MvPolynomial.X 1 : R2 ℚ)).isOpen
     (PrimeSpectrum.basicOpen (MvPolynomial.X 0 : R2 ℚ)).isOpen

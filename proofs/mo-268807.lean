@@ -1,13 +1,4 @@
 import OMAStatements.S_mo_268807
-import Mathlib
-
-/-!
-For large k let Alice take all k-element subsets of {0, ..., k}; there are m = k + 1 of them.
-If some set S of the family meets B in a single point, then B has at most two points inside
-{0, ..., k}, because only one point of {0, ..., k} lies outside S, and every singleton lies in
-that part of B. So Bob never gets more than 2 singletons, while c k m^(1/k) is at least c k,
-which exceeds 2 for large k.
--/
 
 open OMA.S_mo_268807 in
 theorem OMA.solution : type_of% @OMA.S_mo_268807.main := by
@@ -23,33 +14,24 @@ theorem OMA.solution : type_of% @OMA.S_mo_268807.main := by
     (fun S hS => (Finset.mem_powersetCard.mp hS).2)
   have hle2 : (singletons ((Finset.range (k + 1)).powersetCard k) B).card ≤ 2 := by
     by_cases hemp : singletons ((Finset.range (k + 1)).powersetCard k) B = ∅
-    · rw [hemp, Finset.card_empty]
-      exact Nat.zero_le 2
+    · simp [hemp]
     · obtain ⟨x, hx⟩ := Finset.nonempty_iff_ne_empty.mpr hemp
       have hsub : singletons ((Finset.range (k + 1)).powersetCard k) B ⊆
           B ∩ Finset.range (k + 1) := by
         intro y hy
-        unfold singletons at hy
-        rw [Finset.mem_filter] at hy
-        obtain ⟨hyB, T, hT, hTB⟩ := hy
+        obtain ⟨hyB, T, hT, hTB⟩ := Finset.mem_filter.mp hy
         have hyT : y ∈ T ∩ B := by
           rw [hTB]
           exact Finset.mem_singleton_self y
         exact Finset.mem_inter.mpr
           ⟨hyB, (Finset.mem_powersetCard.mp hT).1 (Finset.mem_inter.mp hyT).1⟩
-      unfold singletons at hx
-      rw [Finset.mem_filter] at hx
-      obtain ⟨_, S, hS, hSB⟩ := hx
+      obtain ⟨_, S, hS, hSB⟩ := Finset.mem_filter.mp hx
       obtain ⟨hSsub, hScard⟩ := Finset.mem_powersetCard.mp hS
       have hsub2 : B ∩ Finset.range (k + 1) ⊆ (S ∩ B) ∪ (Finset.range (k + 1) \ S) := by
-        intro y hy
-        obtain ⟨hyB, hyR⟩ := Finset.mem_inter.mp hy
-        by_cases hyS : y ∈ S
-        · exact Finset.mem_union_left _ (Finset.mem_inter.mpr ⟨hyS, hyB⟩)
-        · exact Finset.mem_union_right _ (Finset.mem_sdiff.mpr ⟨hyR, hyS⟩)
-      have hc1 : (S ∩ B).card = 1 := by
-        rw [hSB]
-        exact Finset.card_singleton x
+        intro y
+        simp only [Finset.mem_inter, Finset.mem_union, Finset.mem_sdiff]
+        tauto
+      have hc1 : (S ∩ B).card = 1 := by rw [hSB, Finset.card_singleton]
       have hc2 : (Finset.range (k + 1) \ S).card = 1 := by
         rw [Finset.card_sdiff_of_subset hSsub, Finset.card_range, hScard]
         omega

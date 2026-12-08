@@ -1,28 +1,24 @@
 import OMAStatements.S_arxiv_2009_14400
 import Mathlib
 
-theorem Yrr {R G V : Type*} [CommRing R] [Group G] [AddCommGroup V] [Module R V]
-    (ρ : Representation R G V) (g : G) (y : V) : ρ g (ρ g⁻¹ y) = y := by
+variable {R G V W : Type*} [CommRing R] [Group G] [AddCommGroup V] [Module R V]
+  [AddCommGroup W] [Module R W]
+
+theorem Yrr (ρ : Representation R G V) (g : G) (y : V) : ρ g (ρ g⁻¹ y) = y := by
   rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
 
-theorem Yrr' {R G V : Type*} [CommRing R] [Group G] [AddCommGroup V] [Module R V]
-    (ρ : Representation R G V) (g : G) (y : V) : ρ g⁻¹ (ρ g y) = y := by
+theorem Yrr' (ρ : Representation R G V) (g : G) (y : V) : ρ g⁻¹ (ρ g y) = y := by
   rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
 
-theorem Ymul {R G V : Type*} [CommRing R] [Group G] [AddCommGroup V] [Module R V]
-    (ρ : Representation R G V) (g h : G) (y : V) : ρ (g * h) y = ρ g (ρ h y) := by
+theorem Ymul (ρ : Representation R G V) (g h : G) (y : V) : ρ (g * h) y = ρ g (ρ h y) := by
   rw [map_mul, Module.End.mul_apply]
 
-noncomputable def Yfwd {R G V W : Type*} [CommRing R] [Group G]
-    [AddCommGroup V] [Module R V] [AddCommGroup W] [Module R W]
-    (H : Subgroup G) (ρ : Representation R G V) (σ : Representation R G W)
+noncomputable def Yfwd (H : Subgroup G) (ρ : Representation R G V) (σ : Representation R G W)
     (φ : Representation.IntertwiningMap (ρ.comp H.subtype) (σ.comp H.subtype)) :
     G ⧸ H → (V →ₗ[R] W) :=
   fun q => σ q.out ∘ₗ φ.toLinearMap ∘ₗ ρ q.out⁻¹
 
-theorem Yfwd_mk {R G V W : Type*} [CommRing R] [Group G]
-    [AddCommGroup V] [Module R V] [AddCommGroup W] [Module R W]
-    (H : Subgroup G) (ρ : Representation R G V) (σ : Representation R G W)
+theorem Yfwd_mk (H : Subgroup G) (ρ : Representation R G V) (σ : Representation R G W)
     (φ : Representation.IntertwiningMap (ρ.comp H.subtype) (σ.comp H.subtype)) (g : G) (x : V) :
     Yfwd H ρ σ φ (QuotientGroup.mk g) x = σ g (φ (ρ g⁻¹ x)) := by
   obtain ⟨h, hh⟩ := QuotientGroup.mk_out_eq_mul H g
@@ -33,21 +29,17 @@ theorem Yfwd_mk {R G V W : Type*} [CommRing R] [Group G]
   simp only [MonoidHom.comp_apply, Subgroup.coe_subtype] at this
   rw [← this, Yrr]
 
-theorem Yfwd_mem {R G V W : Type*} [CommRing R] [Group G]
-    [AddCommGroup V] [Module R V] [AddCommGroup W] [Module R W]
-    (H : Subgroup G) (ρ : Representation R G V) (σ : Representation R G W)
+theorem Yfwd_mem (H : Subgroup G) (ρ : Representation R G V) (σ : Representation R G W)
     (φ : Representation.IntertwiningMap (ρ.comp H.subtype) (σ.comp H.subtype)) :
     Yfwd H ρ σ φ ∈ OMA.S_arxiv_2009_14400.CosetMaps H ρ σ := by
   intro g t x
   rw [Yfwd_mk, Yfwd_mk, mul_inv_rev, Ymul ρ, Yrr', Ymul σ]
 
-theorem Ymk1 {G : Type*} [Group G] (H : Subgroup G) (h : G) (hh : h ∈ H) :
+theorem Ymk1 (H : Subgroup G) (h : G) (hh : h ∈ H) :
     (QuotientGroup.mk (h * 1) : G ⧸ H) = QuotientGroup.mk 1 := by
   rw [QuotientGroup.eq]; simpa using H.inv_mem hh
 
-noncomputable def Ybwd {R G V W : Type*} [CommRing R] [Group G]
-    [AddCommGroup V] [Module R V] [AddCommGroup W] [Module R W]
-    (H : Subgroup G) (ρ : Representation R G V) (σ : Representation R G W)
+noncomputable def Ybwd (H : Subgroup G) (ρ : Representation R G V) (σ : Representation R G W)
     (F : OMA.S_arxiv_2009_14400.CosetMaps H ρ σ) :
     Representation.IntertwiningMap (ρ.comp H.subtype) (σ.comp H.subtype) where
   toLinearMap := F.1 (QuotientGroup.mk 1)

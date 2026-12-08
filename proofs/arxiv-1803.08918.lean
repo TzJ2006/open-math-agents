@@ -19,14 +19,11 @@ theorem small_le : smallIdeal l ≤ RingHom.ker
   · simp only [SetLike.mem_coe, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
       AlgHom.comp_apply, Ideal.Quotient.mkₐ_eq_mk]
     rw [Ideal.Quotient.eq_zero_iff_mem, map_pow]
-    have h1 : rename Sum.inl (l b) - X (Sum.inr b) ∈ largeIdeal l :=
-      Ideal.subset_span (Or.inr ⟨b, rfl⟩)
-    have h2 : (X (Sum.inr b) : MvPolynomial (Fin n ⊕ Bool) ℂ) ^ 2 ∈ largeIdeal l :=
-      Ideal.subset_span (Or.inl ⟨Sum.inr b, rfl⟩)
     have : (rename Sum.inl (l b)) ^ 2 = (rename Sum.inl (l b) - X (Sum.inr b)) *
         (rename Sum.inl (l b) + X (Sum.inr b)) + X (Sum.inr b) ^ 2 := by ring
     rw [this]
-    exact Ideal.add_mem _ (Ideal.mul_mem_right _ _ h1) h2
+    exact Ideal.add_mem _ (Ideal.mul_mem_right _ _ (Ideal.subset_span (Or.inr ⟨b, rfl⟩)))
+      (Ideal.subset_span (Or.inl ⟨Sum.inr b, rfl⟩))
 
 theorem large_le : largeIdeal l ≤ RingHom.ker
     ((Ideal.Quotient.mkₐ ℂ (smallIdeal l)).comp
@@ -42,12 +39,8 @@ theorem large_le : largeIdeal l ≤ RingHom.ker
     · exact Ideal.subset_span (Or.inr ⟨b, rfl⟩)
   · simp only [SetLike.mem_coe, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
       AlgHom.comp_apply, Ideal.Quotient.mkₐ_eq_mk]
-    rw [Ideal.Quotient.eq_zero_iff_mem, map_sub, aeval_X, aeval_rename]
-    have : (aeval (Sum.elim X l ∘ Sum.inl) : MvPolynomial (Fin n) ℂ →ₐ[ℂ] MvPolynomial (Fin n) ℂ) (l b) = l b := by
-      have he : (Sum.elim X l ∘ Sum.inl : Fin n → MvPolynomial (Fin n) ℂ) = X := by
-        funext i; rfl
-      rw [he, aeval_X_left_apply]
-    rw [this]
+    rw [Ideal.Quotient.eq_zero_iff_mem, map_sub, aeval_X, aeval_rename, Sum.elim_comp_inl,
+      aeval_X_left_apply]
     simp
 
 noncomputable def fwd : (MvPolynomial (Fin n) ℂ ⧸ smallIdeal l) →ₐ[ℂ]

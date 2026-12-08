@@ -40,11 +40,6 @@ theorem OMA.solution : OMA.R_Erdos839_erdos_839_parts_ii_R1.H1 := by
   have hn0 : N₀ ≤ n := le_of_max_le_left hn
   have hn2 : 2 ≤ n := le_of_max_le_right hn
   have hb := hN₀ n hn0
-  -- rewrite the hypothesis' sum through `a`
-  have hfilt : ((Finset.range (n + 1)).filter (fun i => S (i + 1) - S i ≤ n)) =
-      (Finset.range (n + 1)).filter (fun i => a i ≤ n) := by
-    ext i; simp [hdiff]
-  rw [hfilt] at hb
   simp only [hdiff] at hb
   -- the log-density sum equals the sum over indices
   have himg : ((Finset.range (n + 1)).filter (fun i => a i ≤ n)).image a =
@@ -65,18 +60,12 @@ theorem OMA.solution : OMA.R_Erdos839_erdos_839_parts_ii_R1.H1 := by
   have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn2
   have hlogn : 0 < Real.log n := Real.log_pos (by linarith)
   have hnl : (Nat.log 2 n : ℝ) * Real.log 2 ≤ Real.log n := by
-    have h := Nat.pow_log_le_self 2 (by omega : n ≠ 0)
-    have : ((2 : ℝ) ^ (Nat.log 2 n)) ≤ n := by exact_mod_cast h
+    have : ((2 : ℝ) ^ (Nat.log 2 n)) ≤ n := by exact_mod_cast Nat.pow_log_le_self 2 (by omega : n ≠ 0)
     have := Real.log_le_log (by positivity) this
     rwa [Real.log_pow] at this
   set T := ∑ i ∈ (Finset.range (n + 1)).filter (fun i => a i ≤ n), ((a i : ℝ))⁻¹
   have hT0 : 0 ≤ T := Finset.sum_nonneg (fun i _ => by positivity)
-  rw [Real.dist_eq, sub_zero]
-  have hexpr : (∑ k ∈ (Finset.Iic n).filter (fun k => k ∈ Set.range a), ((k : ℝ)⁻¹ / Real.log n))
-      = T / Real.log n := by
-    rw [← Finset.sum_div, hsum]
-  rw [hexpr, abs_of_nonneg (by positivity)]
-  rw [div_lt_iff₀ hlogn]
+  rw [Real.dist_eq, sub_zero, ← Finset.sum_div, hsum, abs_of_nonneg (by positivity), div_lt_iff₀ hlogn]
   -- m T ≤ log2 n ≤ log n / log 2,  and  1/(m log 2) < ε
   have hmT : (m : ℝ) * T * Real.log 2 ≤ Real.log n := by nlinarith
   have hme : 2 < (m : ℝ) * (ε * Real.log 2) := by

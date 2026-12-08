@@ -47,9 +47,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2312_08842.main := by
       simp only [mul_zero, mul_sub, mul_add, Finset.mul_sum] at hmul
       have hsi : s i * (m / s i) = m := mul_div_cancel₀ m (hs0 i)
       have hsi1 : s i * ((1 / 2 : ℂ) / (s i - 1)) = (1 / 2 : ℂ) * (s i / (s i - 1)) := by ring
-      have hst_i : ∀ j, s i * (1 / (s i - t j)) = s i / (s i - t j) := fun j => by ring
-      have hss_i : ∀ j, s i * (1 / (s i - s j)) = s i / (s i - s j) := fun j => by ring
-      simp_rw [hsi, hsi1, hst_i, hss_i] at hmul
+      simp_rw [hsi, hsi1, mul_one_div] at hmul
       exact hmul
     have hsum := Finset.sum_congr rfl fun i (_ : i ∈ Finset.univ) => h1 i
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
@@ -64,9 +62,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2312_08842.main := by
       have hmul := congrArg (t j * ·) (ht_eq j)
       simp only [mul_zero, mul_sub, mul_add, Finset.mul_sum] at hmul
       have htj : t j * (l / t j) = l := mul_div_cancel₀ l (ht0 j)
-      have hts_j : ∀ i, t j * (1 / (t j - s i)) = t j / (t j - s i) := fun i => by ring
-      have htt_j : ∀ i, t j * (1 / (t j - t i)) = t j / (t j - t i) := fun i => by ring
-      simp_rw [htj, hts_j, htt_j] at hmul
+      simp_rw [htj, mul_one_div] at hmul
       exact hmul
     have hsum := Finset.sum_congr rfl fun j (_ : j ∈ Finset.univ) => h2 j
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
@@ -92,6 +88,4 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2312_08842.main := by
       simp
     simp_rw [hinner]
     simp
-  have hselfS := self_ratio_sum d₀ s hs
-  have hselfT := self_ratio_sum d₁ t ht
-  linear_combination 2 * hS + 2 * hT - 2 * hcross + hselfS + hselfT
+  linear_combination 2 * hS + 2 * hT - 2 * hcross + self_ratio_sum d₀ s hs + self_ratio_sum d₁ t ht

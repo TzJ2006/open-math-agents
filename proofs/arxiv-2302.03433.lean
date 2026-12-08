@@ -38,8 +38,8 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2302_03433.main := by
     set b : ℝ := (r y).re
     have hab : a - b ≠ 0 := sub_ne_zero.mpr hrne
     set h : C(X, ℂ) := (((a - b)⁻¹ : ℝ) : ℂ) • (r - (b : ℂ) • (1 : C(X, ℂ)))
-    have hhA : h ∈ A := by
-      refine A.smul_mem (A.sub_mem hrA (A.smul_mem A.one_mem _)) _
+    have hhA : h ∈ A :=
+      A.smul_mem (A.sub_mem hrA (A.smul_mem A.one_mem _)) _
     have hhim : ∀ z, (h z).im = 0 := by
       intro z
       simp [h, Complex.mul_im, hrim z]
@@ -58,8 +58,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2302_03433.main := by
       intro z
       simp [f, Complex.mul_im, hhim z]
     have hfx : (f x).re = 1 := by
-      simp [f, hhx]
-      norm_num
+      norm_num [f, hhx]
     have hfy : (f y).re = -1 := by
       simp [f, hhy]
     set g : C(X, ℂ) := (1 : C(X, ℂ)) - f
@@ -86,20 +85,11 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2302_03433.main := by
       · simp [u, truncate, min_eq_right h1]
       · simp [u, truncate]
   choose u huA hux U hUopen hyU hUz using fun y : F => exists_loc_zero y.1 y.2
-  have hFcomp : IsCompact F := hF.isCompact
-  have hcov : F ⊆ ⋃ y : F, U y := fun y hy => Set.mem_iUnion.mpr ⟨⟨y, hy⟩, hyU ⟨y, hy⟩⟩
-  obtain ⟨s, hs⟩ := hFcomp.elim_finite_subcover U hUopen hcov
+  obtain ⟨s, hs⟩ := hF.isCompact.elim_finite_subcover U hUopen
+    fun y hy => Set.mem_iUnion.mpr ⟨⟨y, hy⟩, hyU ⟨y, hy⟩⟩
   refine ⟨∏ y ∈ s, u y, A.prod_mem (fun y _ => huA y), ?_, ?_⟩
   · simp [hux]
   · intro y hyF
-    have hycov : y ∈ ⋃ i ∈ s, U i := hs hyF
-    simp only [Set.mem_iUnion, exists_prop] at hycov
-    obtain ⟨i, his, hyUi⟩ := hycov
-    have huiz : (u i) y = 0 := hUz i y hyUi
-    have hprod : (∏ j ∈ s, u j) y = ∏ j ∈ s, u j y := by
-      clear huA hux hUopen hyU hUz hs hyF his hyUi huiz
-      induction s using Finset.induction_on with
-      | empty => simp
-      | @insert a t hat ih => simp [Finset.prod_insert hat, ih]
-    rw [hprod]
-    exact Finset.prod_eq_zero his huiz
+    obtain ⟨i, his, hyUi⟩ := Set.mem_iUnion₂.mp (hs hyF)
+    rw [show (∏ j ∈ s, u j) y = ∏ j ∈ s, u j y by simp]
+    exact Finset.prod_eq_zero his (hUz i y hyUi)

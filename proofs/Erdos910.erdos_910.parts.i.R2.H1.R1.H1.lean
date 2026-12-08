@@ -10,21 +10,13 @@ theorem OMA.solution : OMA.R_Erdos910_erdos_910_parts_i_R2_H1_R1.H1 := by
   push Not at hno
   let B : Set (EuclideanSpace ℝ (Fin n)) := (X ∩ closure A) \ A
   let Y : Set B → Set (EuclideanSpace ℝ (Fin n)) := fun S => A ∪ Subtype.val '' S
-  have hYX : ∀ S : Set B, Y S ⊆ X := by
-    intro S
-    refine union_subset hAX ?_
-    rintro _ ⟨b, _, rfl⟩
-    exact b.2.1.1
-  have hYconn : ∀ S : Set B, IsConnected (Y S) := by
-    intro S
-    refine ⟨hAconn.nonempty.mono subset_union_left,
-      hAconn.isPreconnected.subset_closure subset_union_left ?_⟩
-    refine union_subset subset_closure ?_
-    rintro _ ⟨b, _, rfl⟩
-    exact b.2.1.2
-  have hYnt : ∀ S : Set B, (Y S).Nontrivial := fun S => hAnt.mono subset_union_left
   let e : ∀ S : Set B, ↥X ≃ₜ ↥(Y S) :=
-    fun S => (Classical.choice (hno (Y S) (hYX S) (hYconn S) (hYnt S))).symm
+    fun S => (Classical.choice (hno (Y S)
+      (union_subset hAX (by rintro _ ⟨b, _, rfl⟩; exact b.2.1.1))
+      ⟨hAconn.nonempty.mono subset_union_left,
+        hAconn.isPreconnected.subset_closure subset_union_left
+          (union_subset subset_closure (by rintro _ ⟨b, _, rfl⟩; exact b.2.1.2))⟩
+      (hAnt.mono subset_union_left))).symm
   let f : Set B → C(↥X, EuclideanSpace ℝ (Fin n)) :=
     fun S => ⟨fun x => (e S x : EuclideanSpace ℝ (Fin n)),
       continuous_subtype_val.comp (e S).continuous⟩
@@ -54,13 +46,9 @@ theorem OMA.solution : OMA.R_Erdos910_erdos_910_parts_i_R2_H1_R1.H1 := by
   obtain ⟨D, hDcount, hDdense⟩ := TopologicalSpace.exists_countable_dense ↥X
   let res : C(↥X, EuclideanSpace ℝ (Fin n)) → (D → EuclideanSpace ℝ (Fin n)) :=
     fun g d => g d
-  have hres : Function.Injective res := by
-    intro g₁ g₂ h
-    apply DFunLike.ext
-    intro x
-    have heq : (g₁ : ↥X → EuclideanSpace ℝ (Fin n)) = g₂ :=
-      g₁.continuous.ext_on hDdense g₂.continuous (fun d hd => congr_fun h ⟨d, hd⟩)
-    exact congr_fun heq x
+  have hres : Function.Injective res := fun g₁ g₂ h =>
+    DFunLike.ext _ _ (congr_fun (g₁.continuous.ext_on hDdense g₂.continuous
+      (fun d hd => congr_fun h ⟨d, hd⟩)))
   have hmk_D : Cardinal.mk D ≤ Cardinal.aleph0 := by
     have : Countable D := hDcount.to_subtype
     exact Cardinal.mk_le_aleph0
@@ -73,20 +61,16 @@ theorem OMA.solution : OMA.R_Erdos910_erdos_910_parts_i_R2_H1_R1.H1 := by
           Cardinal.power_le_power_left Cardinal.continuum_ne_zero Cardinal.natCast_lt_aleph0.le
       _ = Cardinal.continuum := by
           rw [← Cardinal.two_power_aleph0, ← Cardinal.power_mul, Cardinal.aleph0_mul_aleph0]
-  have hmk_C : Cardinal.mk C(↥X, EuclideanSpace ℝ (Fin n)) ≤ Cardinal.continuum := by
-    calc Cardinal.mk C(↥X, EuclideanSpace ℝ (Fin n))
-        ≤ Cardinal.mk (D → EuclideanSpace ℝ (Fin n)) := Cardinal.mk_le_of_injective hres
-      _ = Cardinal.mk (EuclideanSpace ℝ (Fin n)) ^ Cardinal.mk D := by simp
-      _ ≤ Cardinal.continuum ^ Cardinal.aleph0 :=
-          le_trans (Cardinal.power_le_power_right hmk_E)
-            (Cardinal.power_le_power_left Cardinal.continuum_ne_zero hmk_D)
-      _ = Cardinal.continuum := by
-          rw [← Cardinal.two_power_aleph0, ← Cardinal.power_mul, Cardinal.aleph0_mul_aleph0]
-  have hlt : Cardinal.continuum < Cardinal.continuum := by
-    calc Cardinal.continuum
-        < (2 : Cardinal) ^ Cardinal.continuum := Cardinal.cantor _
-      _ ≤ (2 : Cardinal) ^ Cardinal.mk B := Cardinal.power_le_power_left (by norm_num) hcard
-      _ = Cardinal.mk (Set B) := (Cardinal.mk_set).symm
-      _ ≤ Cardinal.mk C(↥X, EuclideanSpace ℝ (Fin n)) := Cardinal.mk_le_of_injective hf
-      _ ≤ Cardinal.continuum := hmk_C
-  exact lt_irrefl _ hlt
+  refine lt_irrefl Cardinal.continuum ?_
+  calc Cardinal.continuum
+      < (2 : Cardinal) ^ Cardinal.continuum := Cardinal.cantor _
+    _ ≤ (2 : Cardinal) ^ Cardinal.mk B := Cardinal.power_le_power_left (by norm_num) hcard
+    _ = Cardinal.mk (Set B) := (Cardinal.mk_set).symm
+    _ ≤ Cardinal.mk C(↥X, EuclideanSpace ℝ (Fin n)) := Cardinal.mk_le_of_injective hf
+    _ ≤ Cardinal.mk (D → EuclideanSpace ℝ (Fin n)) := Cardinal.mk_le_of_injective hres
+    _ = Cardinal.mk (EuclideanSpace ℝ (Fin n)) ^ Cardinal.mk D := by simp
+    _ ≤ Cardinal.continuum ^ Cardinal.aleph0 :=
+        le_trans (Cardinal.power_le_power_right hmk_E)
+          (Cardinal.power_le_power_left Cardinal.continuum_ne_zero hmk_D)
+    _ = Cardinal.continuum := by
+        rw [← Cardinal.two_power_aleph0, ← Cardinal.power_mul, Cardinal.aleph0_mul_aleph0]

@@ -4,24 +4,14 @@ import OMAReductions.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H2_R1_H2_R1_H2_R3_
 -- Credit: @sonyafarmer54-art
 -- H2 := ∀ (G : ℂ → ℂ) (r a : ℕ), AnalyticAt ℂ G 1 → meromorphicOrderAt G 1 = (a : WithTop ℤ) → (∀ᶠ z in 𝓝 (1 : ℂ), G (2-z) = (-1 : ℂ)^r * G z) → r % 2 = a % 2
 
-/-- An analytic function with `G (2 - z) = (-1) ^ r * G z` near `1` vanishes at `1` to an
-order of the same parity as `r`. -/
-theorem OMA.parity_of_reflection (G : ℂ → ℂ) (r a : ℕ) (hG : AnalyticAt ℂ G 1)
-    (ha : meromorphicOrderAt G 1 = (a : WithTop ℤ))
-    (hfe : ∀ᶠ z in nhds (1 : ℂ), G (2 - z) = (-1 : ℂ) ^ r * G z) : r % 2 = a % 2 := by
+theorem OMA.solution : OMA.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H2_R1_H2_R1_H2_R3_H2_R1.H2 := by
+  intro G r a hG ha hfe
   have ha' : meromorphicOrderAt G 1 = ((a : ℤ) : WithTop ℤ) := by rw [ha]; rfl
   obtain ⟨g, hg, hg1, hev⟩ := (meromorphicOrderAt_eq_int_iff hG.meromorphicAt).1 ha'
-  have htend : Filter.Tendsto (fun z : ℂ => 2 - z) (nhdsWithin 1 {1}ᶜ) (nhdsWithin 1 {1}ᶜ) := by
-    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
-    · have h : Filter.Tendsto (fun z : ℂ => 2 - z) (nhds 1) (nhds (2 - 1)) :=
-        (continuous_const.sub continuous_id).tendsto 1
-      have h21 : (2 : ℂ) - 1 = 1 := by norm_num
-      rw [h21] at h
-      exact h.mono_left nhdsWithin_le_nhds
-    · refine eventually_nhdsWithin_of_forall (fun z hz => ?_)
-      simp only [Set.mem_compl_iff, Set.mem_singleton_iff] at hz ⊢
-      intro h
-      exact hz (by linear_combination -h)
+  have htend : Filter.Tendsto (fun z : ℂ => 2 - z) (nhdsWithin 1 {1}ᶜ) (nhdsWithin 1 {1}ᶜ) :=
+    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+      (by convert ((continuous_sub_left (2 : ℂ)).tendsto 1).mono_left nhdsWithin_le_nhds; norm_num)
+      (eventually_nhdsWithin_of_forall fun z hz h => hz (by rw [Set.mem_singleton_iff] at h ⊢; linear_combination -h))
   have hev2 := htend.eventually hev
   have hfe' := hfe.filter_mono (nhdsWithin_le_nhds (s := {1}ᶜ))
   have hmain : ∀ᶠ z in nhdsWithin (1 : ℂ) {1}ᶜ,
@@ -47,11 +37,5 @@ theorem OMA.parity_of_reflection (G : ℂ → ℂ) (r a : ℕ) (hG : AnalyticAt 
   have hsign : (-1 : ℂ) ^ a = (-1 : ℂ) ^ r := mul_right_cancel₀ hg1 heq
   rw [neg_one_pow_eq_pow_mod_two a, neg_one_pow_eq_pow_mod_two r] at hsign
   rcases Nat.mod_two_eq_zero_or_one a with h0 | h0 <;>
-    rcases Nat.mod_two_eq_zero_or_one r with h1 | h1
-  · omega
-  · rw [h0, h1] at hsign; norm_num at hsign
-  · rw [h0, h1] at hsign; norm_num at hsign
-  · omega
-
-theorem OMA.solution : OMA.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H2_R1_H2_R1_H2_R3_H2_R1.H2 :=
-  fun G r a hG ha hfe => OMA.parity_of_reflection G r a hG ha hfe
+    rcases Nat.mod_two_eq_zero_or_one r with h1 | h1 <;>
+    first | omega | norm_num [h0, h1] at hsign
